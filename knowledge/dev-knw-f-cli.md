@@ -579,10 +579,14 @@ flint references remove <name>                         # Remove the declaration 
 
 - `add` refuses a name that a reference or a workspace repo has (the compare ignores case). It refuses a path that does not exist.
 - `fulfill` refuses a name that `flint.toml` does not declare, and a path that does not exist.
-- `--json` prints exactly one JSON document. Each list is in name order:
+- `--json` prints exactly one JSON document: the envelope of the CLI (`ok`, `kind`, `next`, `warnings`) and the two lists `references` and `repositories`. Each list is in name order:
 
 ```json
 {
+  "ok": true,
+  "kind": "references",
+  "next": [],
+  "warnings": [],
   "references": [
     { "name": "flint", "note": "The Flint monorepo", "path": "/abs/Repos/flint", "fulfilled": true, "exists": true },
     { "name": "main", "note": null, "path": null, "fulfilled": false, "exists": false }
@@ -594,7 +598,7 @@ flint references remove <name>                         # Remove the declaration 
 ```
 
 - **A codebase in frontmatter.** A field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`), not a link. To get its path, read `flint references --json`: the path of a fulfilled reference whose path exists, else the folder of a workspace repo that exists. Code in the monorepo calls `resolveCodebasePath(flintPath, name)` of `@nuucognition/flint`.
-- **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with the next command `flint migrate run`. The names `codebases` and `flints` are reserved: a reference cannot have them. Only the migration 0.7.0 to 0.8.0 changes the old format, the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
+- **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with `flint migrate run` (in `warnings` of `--json`). A `.flint/references.json` that is not version 3 gives no paths and one warning too. The names `codebases` and `flints` are reserved: a reference cannot have them. Only the migration 0.7.0 to 0.8.0 changes the old format, the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
 
 ## Workspace
 
@@ -615,7 +619,7 @@ flint workspace remove <name> [--force]   # Remove the repo from flint.toml; the
 
 A name is unique across the workspace repos and the references. The manifest field `repos:` of a shard clones into `Workspace/Repos/` too.
 
-**Removed (Task 1362).** `flint reference codebase|flint|remove|list`, `flint fulfill`, `flint source`, `flint worktree`, `flint workspace create|clone|register|update`, `flint helper delete --archive`, and the forms `codebase`, `flint`, `bundle`, and `source` of `flint resolve`. The help does not show a removed command. A removed command writes nothing and refuses with the code `command-removed` and the command that does the job now (for example `flint fulfill codebase <name> <path>` gives `flint references fulfill <name> <path>`). `flint resolve` keeps the package specs and the entity refs. `Sources/` and the Metadata notes that sync wrote (`Mesh/Metadata/Sources`, `Related`, `References`, and `Constitutive`) are gone: `flint migrate run` moves the old state of a Flint. For a Git worktree, run `git worktree add` (the NUU Repos shard gives the branch rule).
+**Removed (Task 1362).** `flint reference codebase|flint|remove|list`, `flint fulfill`, `flint source`, `flint worktree`, `flint workspace create|clone|register|update`, `flint helper delete --archive`, and the forms `codebase`, `flint`, `bundle`, and `source` of `flint resolve`. The help does not show a removed command. A removed command writes nothing and refuses (exit 1) with the code `command-removed` and the command that does the job now: for example `flint fulfill codebase <name> <path>` gives `flint references fulfill <name> <path>`, `flint resolve codebase <name>` gives `flint references --json`, and `flint workspace update <name>` gives `git -C Workspace/Repos/<name> pull`. With `--json` the refusal is `{ ok: false, kind, code: "command-removed", reason, next, warnings }`. The help shows `flint references` and `flint workspace` in the group Codebases. `flint resolve` keeps the package specs and the entity refs. `Sources/` and the Metadata notes that sync wrote (`Mesh/Metadata/Sources`, `Related`, `References`, and `Constitutive`) are gone: `flint migrate run` moves the old state of a Flint. For a Git worktree, run `git worktree add` (the NUU Repos shard gives the branch rule).
 
 ## Tinderbox
 
@@ -623,7 +627,7 @@ A Tinderbox (the box) holds many Flints as one unit. Each Flint of the box is a 
 
 `tinderbox.toml` is the intent of the box: the name, the members, and the repos. `tinderbox.json` is the record of the box: its id, its type, its version, its org, and its members with their ids. `.tinderbox/` holds the facts of this machine: the local version, the last sync, the Git journal, the lock, and the backups. No fact lives in two files.
 
-`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member and a missing owned repo, finds each reference member in the roster, registers the members, writes the paths of the repos into the references of the members, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box fulfills references and declares none: for each name that a member declares in `[references]` and that is the name of a repo of the box, it writes the path of the repo into `.flint/references.json` of the member, when the folder exists. It writes nothing into `flint.toml` of a member. The connections (`[connections]`, `flint tinderbox connection`), the key `exposed-to` of a repo, and `tinderbox.json#wired` are removed: the box wires no Flint reference between its members.
+`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member and a missing owned repo, finds each reference member in the roster, registers the members, writes the paths of the repos into the references of the members, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box fulfills references and declares none: for each name that a member declares in `[references]` and that is the name of a repo of the box, it writes the path of the repo into `.flint/references.json` of the member, when the folder exists. It writes nothing into `flint.toml` of a member. The connections (`[connections]`, `flint tinderbox connection`), the key `exposed-to` of a repo (`repo add --exposed-to` refuses), and `tinderbox.json#wired` are removed: the box wires no Flint reference between its members. `flint tinderbox connection` (alias `connections`) refuses with the code `command-removed` and the next command `flint references add <name> <path>`. `remove` and `dissolve` change no reference of a member.
 
 `flint tinderbox git sync` is the transport of the box. It exchanges the history of the box repo and of each member with origin, with the local sync in the middle. The order is the order of `flint git sync`: checkpoint, fetch, integrate, local sync, checkpoint, push. `--no-sync` is transport only. The Git journal and the lock of a run live in `.tinderbox/`. A reference member is `skipped (reference)`: its own Flint moves its history.
 
@@ -643,7 +647,7 @@ flint tinderbox dissolve                      # Remove the box and keep the memb
 
 # The local sync and the health of the box
 flint tinderbox sync                          # Make the box match its intent, then run flint sync in each selected member [--dry-run --json --only <names...> --skip <names...>]
-flint tinderbox status                        # The box (name, org, last sync) and each member [--json --wide]
+flint tinderbox status                        # The box (name, org, last sync) and each member and each repo [--json --wide]
 flint tinderbox check                         # Compare the intent with this machine; one next command per finding [--json]
 flint tinderbox heal                          # Repair what check finds (with a backup of the box files), then run the local sync of the box; exit 1 when a finding stays [--dry-run --yes --json]
 

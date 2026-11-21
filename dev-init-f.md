@@ -262,7 +262,7 @@ flint shard status <ref>              # The row, the Git state of the source, de
 flint shard start <ref>               # Dynamic manifest of the shard (both modes)
 flint shard start-dev <ref>           # Dynamic manifest of the source (both modes)
 flint shard ready '<artifact>'        # The workflows of the installed shards that can take the artifact, with each verdict
-flint resolve <spec>                  # Where a package is: this Flint, this machine, or the shard registry
+flint resolve <spec>                  # Where a package is: this Flint, this machine, or the shard registry (it also resolves an entity reference)
 
 # References and workspace repos
 flint references [--json]             # Each reference with its path (or "not fulfilled"), then each workspace repo with its folder
