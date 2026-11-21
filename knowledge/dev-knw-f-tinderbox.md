@@ -56,11 +56,11 @@ optional = [
 
 [repos]
 required = [
-  { name = "Main App", source = "https://github.com/nuu/main-app.git", exposed-to = "all" },
+  { name = "Main App", source = "https://github.com/nuu/main-app.git" },
 ]
 ```
 
-The full schema and the validation rules are in [[(Spec) Tinderbox System . Configuration]]. The section `[connections]` is removed (NUU Flint Task 1362). An old `[connections]` gives one warning: `[connections] is removed: the box wires no Flint reference. Remove the section from tinderbox.toml.` The box ignores it, and the next write of `tinderbox.toml` drops it. A validation failure stops a command before its first write. The org is not intent: a `[tinderbox].org` key has no effect.
+The full schema and the validation rules are in [[(Spec) Tinderbox System . Configuration]]. The section `[connections]` is removed (NUU Flint Task 1362). An old `[connections]` gives one warning: `[connections] is removed: the box wires no Flint reference. Remove the section from tinderbox.toml.` The box ignores it, and the next write of `tinderbox.toml` drops it. The key `exposed-to` of a repo is removed too: an old `exposed-to` has no effect and gives one warning. A validation failure stops a command before its first write. The org is not intent: a `[tinderbox].org` key has no effect.
 
 ### `tinderbox.json`
 
@@ -153,12 +153,12 @@ A **repo** is a codebase that is not a Flint and that the box shares with its me
 
 - An owned repo (`mode = "own"`; the default for a Git source) has a Git source. The local sync clones it into `Repos/<slug>/`. The slug is the last path segment of the source, without `.git`, and it must be one folder name. A source that gives `.`, `..`, `.git`, a path separator, or a folder outside `Repos/` is refused before any write.
 - A reference repo (`mode = "reference"`) has `path:<dir>` as its source. It stays at its path.
-- `exposed-to` is `"all"` (the default) or a list of member names: the members that can get the path of the repo.
 
-**The box fulfills references. It declares none.** A member declares its references in its own `flint.toml` (`flint references add <name> <path>`, or a line in `[references]`). For each name that a member declares and that is a repo of the box exposed to that member, the local sync writes the path of the repo into `.flint/references.json` of the member: `Repos/<slug>/` of an owned repo, or the folder of a `path:<dir>` repo. The compare of the names ignores case. The key is the name as the member declares it. The box writes nothing into `flint.toml` of a member. A member that declares no name of a repo gets no path. When the path in a member differs from the path of the box, the next `flint tinderbox sync` writes it again.
+**The box fulfills references. It declares none.** A member declares its references in its own `flint.toml` (`flint references add <name> <path>`, or a line in `[references]`). For each name that a member declares and that is the name of a repo of the box, the local sync writes the path of the repo into `.flint/references.json` of the member: `Repos/<slug>/` of an owned repo, or the folder of a `path:<dir>` repo. It writes a path only when the folder exists. The declaration of the member decides: the box has no list of the members of a repo. The compare of the names ignores case. The key is the name as the member declares it. The box writes nothing into `flint.toml` of a member. A member that declares no name of a repo gets no path. When the path in a member is missing or names another folder, the next `flint tinderbox sync` writes the path of the box again, and `check` reports it as repo drift. `tinderbox.json` keeps no list of the paths that the box wrote: the paths are facts of one machine, and Git tracks `tinderbox.json`.
 
 - A member with the old format (the old lists `codebases` and `flints` in `[references]`, or a `.flint/references.json` that is not version 3) gets no write. The report gives a warning with the next command `flint migrate run` in that member.
-- `repo remove` removes the path of that name from each exposed member, only when the path is the path of that repo in the box. The declaration of the member stays, so the member shows the name as "not fulfilled".
+- `repo remove` and `dissolve` remove the path of a name from a member only when that path is the path of the repo in the box (the same folder). A path to another folder is the choice of a person, and it stays. The declaration of the member stays, so the member shows the name as "not fulfilled".
+- There is no command that renames a repo. When a person changes the name of a repo in `tinderbox.toml`, the old path stays in each member, and the next sync writes the path for the new name.
 - The connections are removed (NUU Flint Task 1362). The box wires no Flint reference between its members, and `flint tinderbox connection` is gone. To give a member the path of another member, run `flint references add <name> <path>` in that member.
 
 ## Local sync
@@ -172,7 +172,7 @@ The box phase, in order:
 3. Clone each missing owned repo and each missing owned member.
 4. Find each reference member in the roster.
 5. Register the members in the roster. The sync registers no Obsidian vault: a vault enters the vault registry when Obsidian opens it.
-6. Write the path of each repo into `.flint/references.json` of each member that declares the name of the repo and that the repo is exposed to.
+6. Write the path of each repo into `.flint/references.json` of each member that declares the name of the repo.
 7. Record the box in `tinderbox.json`.
 
 Then the member runner runs `flint sync` in each selected member, in this process, 5 at a time. The box phase does not make the standard folders of a member: the `flint sync` of the member makes them.
@@ -238,7 +238,7 @@ Each Tinderbox command renders as `flint sync` and `flint git sync` do. It print
 - A skipped row gives its reason in brackets in both verbs, for example `skipped (reference)`.
 - `tinderbox sync` exits as `flint sync` does. `tinderbox git sync`, `git resume`, and `git resolve` exit as `flint git sync` does.
 - A refusal (no box, an invalid `tinderbox.toml`, a refusal of the write gate, a bad argument) exits 1 with the reason and one next command on a `Next` line. The reason does not repeat the next command.
-- `check` counts each finding as failed and exits 1 when it has a finding. A warning and a notice do not count. A required reference member that the roster does not have is a finding. A malformed or newer `tinderbox.json` is a finding. A member with its declared name in a folder with another type prefix is the finding `folder`. `heal` moves that folder and does not write `tinderbox.toml`. The finding `Repo drift` is an owned repo that is not cloned, or a member that declares the name of a repo exposed to it and has no path or another path; the next command is `flint tinderbox sync`.
+- `check` counts each finding as failed and exits 1 when it has a finding. A warning and a notice do not count. A required reference member that the roster does not have is a finding. A malformed or newer `tinderbox.json` is a finding. A member with its declared name in a folder with another type prefix is the finding `folder`. `heal` moves that folder and does not write `tinderbox.toml`. The finding `Repo drift` is an owned repo that is not cloned, or a member that declares the name of a repo and has no path or another path; the next command is `flint tinderbox sync`.
 - `status` exits 0 also when this CLI cannot read `tinderbox.json`. Its title then says `org not known (tinderbox.json cannot be read)`, and a warning gives the next step.
 - A dry run marks nothing `synced` and counts nothing `done`. A blocked member in a dry run is `blocked`, not `failed`. An absent owned member in a dry run is `planned`.
 - Each issue gives at most one next command, and the report prints each next command once.
@@ -260,13 +260,13 @@ Every command runs from the box root or from any folder in a member (see "Where 
 | `remove <name>` | Removes a member from `tinderbox.toml` and the record. It changes no reference of the member. The folder and its roster row stay, except with `--move-out`: the folder then moves into `<dir>`, and the roster row follows it. One operation with one restore. | `--move-out <dir>`, `--json` | 0, 1 |
 | `rename <from> <to>` | Renames a member: its declaration, its record entry, its `flint.toml` name, its folder, its roster row, and its vault registry entry. It changes no reference. It backs up both box files first. One operation with one restore. | `--json` | 0, 1 |
 | `rename --tinderbox <name>` | Renames the box, its folder, and its roster row, and relocates the vault registry entry of each member to the new folder. When only the folder has another name, it moves the folder. The folder `Repos/` moves with the box: the next `flint tinderbox sync` writes the new paths into the members. It backs up both box files first. One operation with one restore. | `--json` | 0, 1 |
-| `dissolve` | Backs up and removes `tinderbox.toml` and `tinderbox.json`, and removes the roster row. `.git`, the member folders, and `.tinderbox/` stay. One operation with one restore. A member with unsaved work blocks it (exit 2) unless `--force`. | `--dry-run`, `--move-to <dir>`, `--force`, `--yes`, `--json` | 0, 1, 2 |
+| `dissolve` | Backs up and removes `tinderbox.toml` and `tinderbox.json`, and removes the roster row. It removes the path of each repo from each member when the path is the path of the repo in the box. `.git`, the member folders, and `.tinderbox/` stay. One operation with one restore. A member with unsaved work blocks it (exit 2) unless `--force`. | `--dry-run`, `--move-to <dir>`, `--force`, `--yes`, `--json` | 0, 1, 2 |
 | `sync` | Makes the box match its intent on this machine, then runs `flint sync` in each selected member. | `--dry-run`, `--json`, `--only <names...>`, `--skip <names...>` | 0, 1, 2 |
 | `status` | Reads: the box (its name, its org, its last sync) and the state of each member. | `--json`, `--wide` | 0, 1 |
 | `check` | Reads: compares the intent with this machine and gives one next command for each finding. | `--json` | 0, 1 |
 | `heal` | Repairs the drift that `check` finds (with a backup of both box files), then runs the local sync of the box. It exits 1 when a finding stays. | `--dry-run`, `--yes`, `--json` | 0, 1 |
-| `repo add <name> <source>` | Declares a repo and clones it from a Git source into `Repos/`, or references it at `path:<dir>`. | `--exposed-to <all\|names>`, `--mode <own\|reference>`, `--json` | 0, 1 |
-| `repo remove <name>` | Removes a repo. It removes the path of that name from each exposed member when the path is the path of the repo in the box. The declaration of the member stays. | `--purge`, `--yes`, `--json` | 0, 1 |
+| `repo add <name> <source>` | Declares a repo and clones it from a Git source into `Repos/`, or references it at `path:<dir>`. A member gets its path when the member declares its name in `[references]`. | `--mode <own\|reference>`, `--json` | 0, 1 |
+| `repo remove <name>` | Removes a repo. It removes the path of that name from each member when the path is the path of the repo in the box. The declaration of the member stays. | `--purge`, `--yes`, `--json` | 0, 1 |
 | `repo list` | Reads: the repos, their mode, source, path, members, and whether each is on this machine. | `--wide` | 0, 1 |
 | `git sync` | Exchanges the history of the box repo and of each member with origin, with the local sync in the middle. | `--no-sync`, `--only <names...>`, `--force-local`, `--force-remote`, `--json` | 0, 1, 2 |
 | `git status` | Reads: the Git journal of the last or interrupted run and the Git state of each member. | `--json` | 0, 1 |
