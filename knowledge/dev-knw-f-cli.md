@@ -124,9 +124,9 @@ Behavior:
 - Scope is `Mesh/` only. `Shards/`, `Inbox/`, etc. are not touched.
 - Errors if `<name>` is not found.
 
-The option `--archive` is removed (Task 1362). To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`). The section `Archive` (`Mesh/Sections/(Section) Archive/`) holds only the old archive files that the migration 0.7.0 to 0.8.0 moved there. No command moves a new file into it.
+The option `--archive` is removed (Task 1362): the help does not show it, and it refuses with the code `archive-removed` and writes nothing. To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`). The section `Archive` (`Mesh/Sections/(Section) Archive/`) holds only the old archive files that the migration 0.7.0 to 0.8.0 moved there. No command moves a new file into it.
 
-Also available over HTTP as `POST /api/artifacts/by-title/<name>/delete`.
+Also available over HTTP as `POST /api/artifacts/by-title/<name>/delete` (and `DELETE /api/artifacts/<id>`). The query `archive=true` is refused with 400 `invalid_input`, and nothing is written.
 
 ## Setup, Identity, and New Flints
 

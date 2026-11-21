@@ -216,7 +216,7 @@ What it does:
 flint helper delete "<name>"              # Hard delete + frontmatter sweep
 ```
 
-To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`).
+The option `--archive` is removed: it refuses with the code `archive-removed`. To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`).
 
 Rules:
 - Looks up by Mesh title (Mesh names are globally unique).
