@@ -621,9 +621,9 @@ A name is unique across the workspace repos and the references. The manifest fie
 
 A Tinderbox (the box) holds many Flints as one unit. Each Flint of the box is a member.
 
-`tinderbox.toml` is the intent of the box: the name, the members, the repos, the connections. `tinderbox.json` is the record of the box: its id, its type, its version, its org, its members with their ids, and the references that the box wired (`wired`). `.tinderbox/` holds the facts of this machine: the local version, the last sync, the Git journal, the lock, and the backups. No fact lives in two files.
+`tinderbox.toml` is the intent of the box: the name, the members, and the repos. `tinderbox.json` is the record of the box: its id, its type, its version, its org, and its members with their ids. `.tinderbox/` holds the facts of this machine: the local version, the last sync, the Git journal, the lock, and the backups. No fact lives in two files.
 
-`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member, references a roster member, registers the members, wires the connections and the repos, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box removes only the references that it wired, so a reference that a person added stays.
+`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member and a missing owned repo, finds each reference member in the roster, registers the members, writes the paths of the repos into the references of the members, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box fulfills references and declares none: for each name that a member declares in `[references]` and that is a repo of the box exposed to that member, it writes the path of the repo into `.flint/references.json` of the member. It writes nothing into `flint.toml` of a member. The connections (`[connections]`, `flint tinderbox connection`) are removed: the box wires no Flint reference between its members.
 
 `flint tinderbox git sync` is the transport of the box. It exchanges the history of the box repo and of each member with origin, with the local sync in the middle. The order is the order of `flint git sync`: checkpoint, fetch, integrate, local sync, checkpoint, push. `--no-sync` is transport only. The Git journal and the lock of a run live in `.tinderbox/`. A reference member is `skipped (reference)`: its own Flint moves its history.
 
@@ -637,23 +637,20 @@ flint tinderbox start <name> [path]           # Make a new box and move the curr
 flint tinderbox import <name> [source]        # Move a Flint of the roster into the box, or declare it from [source]; --no-open: no Obsidian launch after the move [--no-open --yes]
 flint tinderbox add <name> <source>           # Declare a member without cloning or moving it: a Git source (owned) or registry:<name> (reference) [--json]
 flint tinderbox remove <name>                 # Remove a member and keep its folder, unless --move-out moves it [--move-out <dir> --json]
-flint tinderbox rename <from> <to>            # Rename a member: declaration, record, flint.toml name, folder, roster row, vault registry entry, wired references; backs up both box files first [--json]
+flint tinderbox rename <from> <to>            # Rename a member: declaration, record, flint.toml name, folder, roster row, vault registry entry; backs up both box files first [--json]
 flint tinderbox rename --tinderbox <name>     # Rename the box, its folder, its roster row, and the vault registry entry of each member; backs up both box files first [--json]
 flint tinderbox dissolve                      # Remove the box and keep the member folders; backs up both box files first [--dry-run --move-to <dir> --force --yes --json]
 
 # The local sync and the health of the box
 flint tinderbox sync                          # Make the box match its intent, then run flint sync in each selected member [--dry-run --json --only <names...> --skip <names...>]
-flint tinderbox status                        # The box (name, org, last sync) and each member and connection [--json --wide]
+flint tinderbox status                        # The box (name, org, last sync) and each member [--json --wide]
 flint tinderbox check                         # Compare the intent with this machine; one next command per finding [--json]
 flint tinderbox heal                          # Repair what check finds (with a backup of the box files), then run the local sync of the box; exit 1 when a finding stays [--dry-run --yes --json]
 
-# Repos and connections
+# Repos
 flint tinderbox repo add <name> <source>      # Declare a repo: clone a Git source into Repos/, or reference path:<dir> [--exposed-to <all|names> --mode <own|reference> --json]
-flint tinderbox repo remove <name>            # Remove a repo and strip its codebase references [--purge --yes --json]
+flint tinderbox repo remove <name>            # Remove a repo and the path of that name in each exposed member; the declaration of the member stays [--purge --yes --json]
 flint tinderbox repo list                     # The repos and whether each is on this machine [--wide]
-flint tinderbox connection add [from] [to]    # Declare a connection: one direction, or a group [--group <names...> --kind <slug> --json]
-flint tinderbox connection remove [from] [to] # Remove a connection and strip the references that it wired [--group <names...> --json]
-flint tinderbox connection list               # The connections and whether each is wired (alias: connections) [--wide]
 
 # The transport
 flint tinderbox git sync                      # Exchange the box and member histories with origin, with the local sync in the middle [--no-sync --only <names...> --force-local --force-remote --json]
