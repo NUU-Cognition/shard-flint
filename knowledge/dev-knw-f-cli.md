@@ -571,7 +571,7 @@ main = {}
 ```
 
 ```bash
-flint references [--json]                              # Each reference with its path or "not fulfilled", then each workspace repo with its folder
+flint references [--json] [--wide]                     # Each reference with its path or "not fulfilled", then each workspace repo with its folder
 flint references add <name> <path> [--note "<text>"]   # Declare the name in flint.toml and write the path of this machine
 flint references fulfill <name> <path>                 # Write the path of a declared name on this machine
 flint references remove <name>                         # Remove the declaration and the path; delete no file and no folder
@@ -609,8 +609,8 @@ repositories = [
 
 ```bash
 flint workspace add <name> <url>      # Record Workspace/Repos/<name>/ when it exists, else clone it there
-flint workspace list                  # The workspace repos of this Flint
-flint workspace remove <name>         # Remove the repo from flint.toml; the folder stays on disk
+flint workspace list [--wide]         # The workspace repos of this Flint
+flint workspace remove <name> [--force]   # Remove the repo from flint.toml; the folder stays on disk. With no terminal, it needs --force
 ```
 
 A name is unique across the workspace repos and the references. The manifest field `repos:` of a shard clones into `Workspace/Repos/` too.
