@@ -1,5 +1,15 @@
 # Flint Releases
 
+## Release 0.6.0
+
+Two small models in place of five features (NUU Flint Task 1362). Requires a Flint CLI with Task 1362: `flint references`, `flint workspace add`, and the migration 0.7.0 to 0.8.0.
+
+- `shard.yaml`: `folders:` has no `Mesh/Main`. The three install entries of the staging sections New, Working, and Consolidated are gone. One entry installs the staging section Main: `install/inst-f-section_main.md` to `Mesh/Sections/(Section) Main/(Section) Main.md` (mode `once`, tags `#ie` and `#ie/sections/main`).
+- `init-f` § Flint: a **reference** is a name for a thing on this machine (`[references]` of `flint.toml`, the path in `.flint/references.json`), and a **workspace repo** is a Git repo that the Flint owns (`[workspace] repositories`, the folder `Workspace/Repos/<name>/`). `git-repos` and `codebase` hold a plain name. § Mesh: one staging section Main and the flat section Archive, both in `Mesh/Sections/`; no `Mesh/Main/` and no `Mesh/Archive/`; an artifact that is done keeps its folder and gets a terminal status. § Deleting Artifacts: no `--archive`. § Available Commands: the commands of the references and of the workspace repos. The sync line: `flint sync` clones a missing workspace repo and fetches each one, and writes no note into the Mesh.
+- `knw-f-cli`: new sections § References and § Workspace (the formats, `flint references [--json]`, `add`, `fulfill`, `remove`, `flint workspace add|list|remove`, the plain name of a codebase, the old format, and the removed commands with the refusal `command-removed`). § Delete: no `--archive`. § Sync: no source repository, no Metadata note, no fulfil by sync. § Tinderbox: the box writes only the paths of the references of a member.
+- `knw-f-artifacts` § Notes and § Archiving, `knw-f-types` (no archive folder, no `Archive` row in a type file), `knw-f-tinderbox`, `tmp-f-flint_init`, `sk-f-init_full_update`, and the README say the same.
+- Removed from the text: `flint reference`, `flint fulfill`, `flint source`, `flint worktree`, `flint workspace create|clone|register|update`, `flint helper delete --archive`, `Sources/`, and the Metadata notes `Mesh/Metadata/Sources`, `Related`, `References`, and `Constitutive`.
+
 ## Release 0.5.5
 
 - The shard index (`init-f` § Shard Rules, § First Action, § Shard Manifest; `knw-f-cli` § Shard Discovery): the Flint CLI writes `.flint/shard-index.md` with one line for each installed shard, and the launch prompt attaches it. Before a task, an agent reads the index and loads each shard whose line matches. The `description` of `shard.yaml` says when to use the shard (about 20 words, a recommendation). NUU Flint Task 1338. Requires a Flint CLI with Task 1338.

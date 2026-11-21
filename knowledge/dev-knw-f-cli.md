@@ -20,6 +20,9 @@ orbh-sessions:
   - "[[ec13c5bf-9eab-4982-b35a-cffc13d48950]]"
 orb:
   - "@v1/nuucognition/session/342542ae-e47b-4383-9837-13aaabc74c64#flint/nuu-orbh"
+  - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+orbh-fleet:
+  - flint-cleanup-1122
 ---
 
 # Knowledge: CLI Reference
@@ -102,7 +105,7 @@ flint helper rename "(Task) 050 Smoke Old" "(Task) 050 Smoke New"   # Full new n
 Behavior:
 - Looks up `<old>` by Mesh title (Mesh names are globally unique — no ambiguity).
 - Strips any `(Type) ` / `(Type) NNN ` / `(Type) X.N - ` prefix from `<new>`, keeping the prefix from the old filename.
-- Scope is `Mesh/` only. Files under `Shards/`, `Inbox/`, `Archive/`, etc. are not touched.
+- Scope is `Mesh/` only. Files under `Shards/`, `Inbox/`, etc. are not touched.
 - Errors if the destination already exists or `<old>` is not found.
 
 Also available over HTTP as `POST /api/artifacts/by-title/<old>/rename` with body `{"title": "<new>"}`.
@@ -113,16 +116,17 @@ Also available over HTTP as `POST /api/artifacts/by-title/<old>/rename` with bod
 
 ```bash
 flint helper delete "<name>"                # Hard delete (rm) + frontmatter sweep
-flint helper delete "<name>" --archive      # Move to Mesh/Archive/ instead of hard-deleting
 flint helper delete "(Task) 042 Old Plan"
 ```
 
 Behavior:
 - Looks up `<name>` by Mesh title (Mesh names are globally unique).
-- Scope is `Mesh/` only. `Shards/`, `Inbox/`, `Archive/`, etc. are not touched.
+- Scope is `Mesh/` only. `Shards/`, `Inbox/`, etc. are not touched.
 - Errors if `<name>` is not found.
 
-Also available over HTTP as `POST /api/artifacts/by-title/<name>/delete?archive=true|false`.
+The option `--archive` is removed (Task 1362). To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`). The section `Archive` (`Mesh/Sections/(Section) Archive/`) holds only the old archive files that the migration 0.7.0 to 0.8.0 moved there. No command moves a new file into it.
+
+Also available over HTTP as `POST /api/artifacts/by-title/<name>/delete`.
 
 ## Setup, Identity, and New Flints
 
@@ -415,9 +419,9 @@ flint git publish <url>               # Set origin, commit, and push to main (th
 flint git <git args...>               # Passthrough to git at the Flint root
 ```
 
-`flint sync` has two steps: `Resolve Flint` and `Reconcile content`. A Flint with a module record gets a third step, `Reconcile modules` (see § Modules). It never asks the registry, and it never touches the origin of the Flint. It writes no pin, and it never moves a shard of the registry or of Git to another version: it checks out the pin of each shard repository, and it fetches only a pinned commit that is absent. Its writes to the lock: it removes a stale lock line (a line that `flint.toml` does not declare and that has no folder under `Shards/`), it records a rename that the shard reconcile follows, and it records each build that it makes. A build that it restores from the lock keeps the locked version. A build of a source record (`from = "source"`) or of a path record takes the version of that source or folder, and its lock record gets that version. It fetches only bytes that the lock or a declaration names and that are absent or differ: a locked build, the pinned Obsidian payload release when the machine cache does not hold it, a declared source that is not cloned, a repository clone, a source repository snapshot. The step `Reconcile content` installs the pinned Obsidian payload and never moves the pin (see § Obsidian). After the kernel, the row `Fetch workspace repositories` runs `git fetch origin` in each workspace repository (Task 1101): a repository root with an origin that the run did not clone. The fetch moves only the remote-tracking refs: sync never pulls, merges, or checks out. Each repository gets one result against its base (the upstream, else `origin/<default>`): `up-to-date`, `ahead`, `behind`, `diverged` (ahead and behind), `no-base` (fetched, with no base to compare), `skipped`, or `failed` (the fetch failed). The row of each repository carries the result in `data` for `--json`, and the detail of `Reconcile content` sums it (`3 workspace repositories fetched, 2 behind origin, 1 fetch failed`). A repository that is behind, diverged, or failed gives one notice (`workspace-behind` with the next command `git pull --ff-only` in its folder, `workspace-diverged`, `workspace-fetch-failed`). A fetch changes no count and no status. `flint sync --dry-run` and `flint plan` open no socket: they fetch nothing and name the repositories that sync fetches. A halted rebase blocks the run (exit 2) with the next command `flint git sync --continue`. A held merge, cherry-pick, or revert blocks it too: finish it with `git <kind> --continue` or stop it with `git <kind> --abort`, then run `flint sync`. A `flint.toml` that does not parse blocks the run (exit 2): correct the file, then run `flint sync`. When the branch has commits that the cached ref `origin/<branch>` does not have, sync gives the notice `Local history is N commits ahead of origin. Run flint git sync.` A branch with no `origin/<branch>` ref (never pushed) gives no notice. The flags `--no-git` and `--no-update` are retired: each prints one line that names the new command, and the sync runs.
+`flint sync` has two steps: `Resolve Flint` and `Reconcile content`. A Flint with a module record gets a third step, `Reconcile modules` (see § Modules). It never asks the registry, and it never touches the origin of the Flint. It writes no pin, and it never moves a shard of the registry or of Git to another version: it checks out the pin of each shard repository, and it fetches only a pinned commit that is absent. Its writes to the lock: it removes a stale lock line (a line that `flint.toml` does not declare and that has no folder under `Shards/`), it records a rename that the shard reconcile follows, and it records each build that it makes. A build that it restores from the lock keeps the locked version. A build of a source record (`from = "source"`) or of a path record takes the version of that source or folder, and its lock record gets that version. It fetches only bytes that the lock or a declaration names and that are absent or differ: a locked build, the pinned Obsidian payload release when the machine cache does not hold it, a declared shard source that is not cloned, a shard repository clone, and a workspace repo that is not cloned (it clones it into `Workspace/Repos/<name>/`). It writes no note into the Mesh, and it makes no `Sources/` and no `Mesh/Metadata/Sources`, `Related`, `References`, or `Constitutive`. The step `Reconcile content` installs the pinned Obsidian payload and never moves the pin (see § Obsidian). After the kernel, the row `Fetch workspace repositories` runs `git fetch origin` in each workspace repository (Task 1101): a repository root with an origin that the run did not clone. The fetch moves only the remote-tracking refs: sync never pulls, merges, or checks out. Each repository gets one result against its base (the upstream, else `origin/<default>`): `up-to-date`, `ahead`, `behind`, `diverged` (ahead and behind), `no-base` (fetched, with no base to compare), `skipped`, or `failed` (the fetch failed). The row of each repository carries the result in `data` for `--json`, and the detail of `Reconcile content` sums it (`3 workspace repositories fetched, 2 behind origin, 1 fetch failed`). A repository that is behind, diverged, or failed gives one notice (`workspace-behind` with the next command `git pull --ff-only` in its folder, `workspace-diverged`, `workspace-fetch-failed`). A fetch changes no count and no status. `flint sync --dry-run` and `flint plan` open no socket: they fetch nothing and name the repositories that sync fetches. A halted rebase blocks the run (exit 2) with the next command `flint git sync --continue`. A held merge, cherry-pick, or revert blocks it too: finish it with `git <kind> --continue` or stop it with `git <kind> --abort`, then run `flint sync`. A `flint.toml` that does not parse blocks the run (exit 2): correct the file, then run `flint sync`. When the branch has commits that the cached ref `origin/<branch>` does not have, sync gives the notice `Local history is N commits ahead of origin. Run flint git sync.` A branch with no `origin/<branch>` ref (never pushed) gives no notice. The flags `--no-git` and `--no-update` are retired: each prints one line that names the new command, and the sync runs.
 
-A declared repository, a workspace repository, and a bundle each have a name that is one folder name. Sync checks that each folder is inside its parent folder before it writes. A reference to a Flint that is not on this machine is one report row, not a failure. The next command for a broken codebase reference is `flint fulfill codebase <name> <path>`. `flint reference flint` and `flint reference remove` write the declaration only. `flint reference codebase` writes the declaration and records the path of this machine in `.flint/references.json`. All three print `Next: flint sync`: the sync fulfils the reference.
+The name of a workspace repo is one folder name. Sync checks that each folder is inside `Workspace/Repos/` before it writes. Sync does not fulfill a reference: a reference gets its path only from `flint references add` or `flint references fulfill` (§ References).
 
 For shards, sync runs two reconciles. **The shard reconcile** (feature `shards`) makes each build match the lock: it installs a missing locked build from the lock, builds a stale build of a source again, fetches the locked version when the build differs from the lock, follows a rename that the source, the place, or the build shows (`moved: <Old> is now <New> (<address>); the folder, the key, and the type files followed`; the id stays), refreshes the path of a reference, and makes the missing folders of a shard: the spec folders of its build (`skills/`, `scripts/`, `assets/`, …) and the Mesh folders of `folders:` in the manifest. An install makes the spec folders of a build too. A record with no lock line is not current (`not-locked`), with the next command `flint shard install`. A shard repository with no pin is `not-locked` too. A lock from a place heals from that place only. When that place holds a changed source, the record is `not-locked`, with the next command `flint shard update <alias>`. **The source reconcile** (feature `shard-sources`) records the Git state of each source and gives a notice for a source that is a draft, behind, or dirty. It makes the missing spec folders of a source (`skills/`, `scripts/`, `migrations/`, …), because Git keeps no empty folder. It never writes a file into a source. `flint shard clone` makes the same folders after the clone. A missing dependency or a dependency outside its range is not current, with the next command. The rename process is in [[(Spec) Flint Shards . Rename]]. On a Flint with the 0.6.0 shard records, `list`, `status`, and `start` read them with a notice, and every shard write is refused with the next command `flint migrate run`.
 
@@ -552,11 +556,66 @@ Three files at the Flint root hold the env values of the Flint:
 - **Modules.** Each module process gets every value of the env files (`flint.env.local` wins). A module names the values that it needs in `secrets:` of its manifest. A secret that no env file sets is the issue `module-secret-missing` of the module, with the next step.
 - **Agents.** An agent can read the Flint-level values from `flint.env.local` and `flint.env` at the Flint root. A value of `flint.env.local` wins. Orbh does not put these values into a session: read a value from the file when the task needs it. Do not write a value into the Mesh, a commit, a message, a session result, or a log. Do not commit `flint.env` or `flint.env.local`. To add a value that the Flint needs, write its name with no value in `flint.env.example`, and its value in `flint.env.local` (this machine) or `flint.env` (the Flint).
 
-## Workspace
+## References
+
+A **reference** is a name for a thing on this machine: a codebase, a folder, or another Flint. The name is in `[references]` of `flint.toml`, with an optional note. The path is in `.flint/references.json`, for this machine only: Git ignores the file. A reference has no URL and no type. On another machine, the name comes with Git, and the reference is "not fulfilled" until a person or an agent writes its path.
+
+```toml
+[references]
+flint = { note = "The Flint monorepo" }   # the note is optional
+main = {}
+```
+
+```json
+{ "version": 3, "paths": { "flint": "/abs/path/to/Repos/flint" } }
+```
 
 ```bash
-flint workspace list                  # The repositories of this Flint (codebases, URLs)
+flint references [--json]                              # Each reference with its path or "not fulfilled", then each workspace repo with its folder
+flint references add <name> <path> [--note "<text>"]   # Declare the name in flint.toml and write the path of this machine
+flint references fulfill <name> <path>                 # Write the path of a declared name on this machine
+flint references remove <name>                         # Remove the declaration and the path; delete no file and no folder
 ```
+
+- `add` refuses a name that a reference or a workspace repo has (the compare ignores case). It refuses a path that does not exist.
+- `fulfill` refuses a name that `flint.toml` does not declare, and a path that does not exist.
+- `--json` prints exactly one JSON document. Each list is in name order:
+
+```json
+{
+  "references": [
+    { "name": "flint", "note": "The Flint monorepo", "path": "/abs/Repos/flint", "fulfilled": true, "exists": true },
+    { "name": "main", "note": null, "path": null, "fulfilled": false, "exists": false }
+  ],
+  "repositories": [
+    { "name": "flint-public", "url": "https://github.com/nuucognition/flint-public.git", "path": "/abs/Workspace/Repos/flint-public", "exists": true }
+  ]
+}
+```
+
+- **A codebase in frontmatter.** A field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`), not a link. To get its path, read `flint references --json`: the path of a fulfilled reference whose path exists, else the folder of a workspace repo that exists. Code in the monorepo calls `resolveCodebasePath(flintPath, name)` of `@nuucognition/flint`.
+- **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with the next command `flint migrate run`. The names `codebases` and `flints` are reserved: a reference cannot have them. Only the migration 0.7.0 to 0.8.0 changes the old format, the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
+
+## Workspace
+
+A **workspace repo** is a Git repo that the Flint owns. Its name and its URL are in `[workspace] repositories` of `flint.toml`. Its folder is always `Workspace/Repos/<name>/`. `flint sync` clones a missing workspace repo and fetches each one (§ Sync). To update a repo, run `git pull` in its folder.
+
+```toml
+[workspace]
+repositories = [
+  { name = "flint-public", url = "https://github.com/nuucognition/flint-public.git" },
+]
+```
+
+```bash
+flint workspace add <name> <url>      # Record Workspace/Repos/<name>/ when it exists, else clone it there
+flint workspace list                  # The workspace repos of this Flint
+flint workspace remove <name>         # Remove the repo from flint.toml; the folder stays on disk
+```
+
+A name is unique across the workspace repos and the references. The manifest field `repos:` of a shard clones into `Workspace/Repos/` too.
+
+**Removed (Task 1362).** `flint reference codebase|flint|remove|list`, `flint fulfill`, `flint source`, `flint worktree`, `flint workspace create|clone|register|update`, `flint helper delete --archive`, and the forms `codebase`, `flint`, `bundle`, and `source` of `flint resolve`. The help does not show a removed command. A removed command writes nothing and refuses with the code `command-removed` and the command that does the job now (for example `flint fulfill codebase <name> <path>` gives `flint references fulfill <name> <path>`). `flint resolve` keeps the package specs and the entity refs. `Sources/` and the Metadata notes that sync wrote (`Mesh/Metadata/Sources`, `Related`, `References`, and `Constitutive`) are gone: `flint migrate run` moves the old state of a Flint. For a Git worktree, run `git worktree add` (the NUU Repos shard gives the branch rule).
 
 ## Tinderbox
 

@@ -3,7 +3,7 @@ shard: "@nuucognition/flint"
 id: 1e540354-13a8-40b9-b9d7-70c24b663095
 source:
   id: 0e657579-aef5-43a3-aee2-91010e900afb
-version: "0.5.5"
+version: "0.6.0"
 name: Flint
 shorthand: f
 description: "Load at the start of each session: the rules of the Flint, shards, templates, the Mesh, and the flint CLI."
@@ -12,19 +12,12 @@ dependencies:
   "@nuucognition/invironments": "^0"
 
 folders:
-  - Mesh/Main
   - Mesh/Sections
   - Mesh/Groups
 
 install:
-  - source: inst-f-section_new.md
-    dest: Mesh/Main/(Section) New/(Section) New.md
-    mode: once
-  - source: inst-f-section_working.md
-    dest: Mesh/Main/(Section) Working/(Section) Working.md
-    mode: once
-  - source: inst-f-section_consolidated.md
-    dest: Mesh/Main/(Section) Consolidated/(Section) Consolidated.md
+  - source: inst-f-section_main.md
+    dest: Mesh/Sections/(Section) Main/(Section) Main.md
     mode: once
   - source: inst-f-flint_init.md
     dest: Mesh/(System) Flint Init.md

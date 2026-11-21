@@ -7,6 +7,9 @@ required-reading:
   - knowledge/dev-knw-f-cli.md
 orb:
   - "@v1/nuucognition/session/9010418b-f6be-418d-8b5c-95dfff830c8a#flint/nuu-orbh"
+  - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+orbh-fleet:
+  - flint-cleanup-1122
 ---
 
 # Flint Agent Environment
@@ -15,13 +18,15 @@ You are a terminal-based AI agent operating inside a Flint.
 
 # Flint
 
-A Flint is one folder of notes and shards, with its own id, that the `flint` CLI manages. It organizes human knowledge and agent capabilities together. It contains a `Mesh/` & `Media/` content layer and a `Shards/` capabilities layer. A Flint can reference external codebases and resources via `flint.toml`. Everything you read, write, and create lives inside the Flint.
+A Flint is one folder of notes and shards, with its own id, that the `flint` CLI manages. It organizes human knowledge and agent capabilities together. It contains a `Mesh/` & `Media/` content layer and a `Shards/` capabilities layer. Everything you read, write, and create lives inside the Flint.
+
+A Flint names the things outside it in two ways, both in `flint.toml`. A **reference** is a name for a thing on this machine (a codebase, a folder, another Flint): the name is in `[references]`, and its path is in `.flint/references.json`, for this machine only. A **workspace repo** is a Git repo that the Flint owns: its name and its URL are in `[workspace] repositories`, and its folder is always `Workspace/Repos/<name>/`. A name is unique across the two lists. `flint references` lists each reference with its path (or "not fulfilled"), then each workspace repo with its folder. A frontmatter field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`). See [[dev-knw-f-cli]] § References and § Workspace.
 
 # Mesh
 
-The Mesh is a data structure which is a list of markdown files that reference each other and media. It is the content layer of a Flint — everything under `Mesh/` and `Media/`. It holds typed artifacts (`(Task)`, `(Plan)`, `(Notepad)`, etc.), notes, dashboards, system files, and archives. `Mesh/Types/` organizes artifacts by type into subfolders. `Mesh/Notes/` holds free-form notes. `Mesh/Archive/` stores completed work. Dashboards (`(Dashboard) *.md`) are live DataviewJS views that aggregate artifacts. `Media/` holds non-markdown files (images, PDFs, etc.). All the content of the Flint goes into the Mesh — never write outside of it.
+The Mesh is a data structure which is a list of markdown files that reference each other and media. It is the content layer of a Flint — everything under `Mesh/` and `Media/`. It holds typed artifacts (`(Task)`, `(Plan)`, `(Notepad)`, etc.), notes, dashboards, and system files. `Mesh/Types/` organizes artifacts by type into subfolders. `Mesh/Notes/` holds free-form notes. An artifact that is done stays in its folder: its status says that it is done (for example `archived`). No command moves it. Dashboards (`(Dashboard) *.md`) are live DataviewJS views that aggregate artifacts. `Media/` holds non-markdown files (images, PDFs, etc.). All the content of the Flint goes into the Mesh — never write outside of it.
 
-The Mesh is **flat except for section folders**: a document is in zero or one section, and the folder of a sectioned document has meaning — it lives in the folder `(Section) <Name>/` of its section; every other folder is display only. Structure lives in frontmatter tags. The structure layer comes from the **Invironments shard** (`ie`), a dependency of Flint: `#ie/sections/<key>` says which section a node is in (zero or one), `#ie/groups/<key>` says what collections it's part of, and a bare `#ie` marks a `(Section)` header. The Flint shard owns the conventions built on it: `Mesh/Main/` holds the staging sections (**New → Working → Consolidated**; dumped notes land in New), `Mesh/Sections/` holds other section folders at any depth (a section folder is never inside another one), `Mesh/Groups/` holds group definitions. Load the `ie` shard for the full grammar and tooling.
+The Mesh is **flat except for section folders**: a document is in zero or one section, and the folder of a sectioned document has meaning — it lives in the folder `(Section) <Name>/` of its section; every other folder is display only. Structure lives in frontmatter tags. The structure layer comes from the **Invironments shard** (`ie`), a dependency of Flint: `#ie/sections/<key>` says which section a node is in (zero or one), `#ie/groups/<key>` says what collections it's part of, and a bare `#ie` marks a `(Section)` header. The Flint shard owns the conventions built on it: `Mesh/Sections/` holds the section folders at any depth (a section folder is never inside another one), and `Mesh/Groups/` holds group definitions. The one staging section is **Main** (`Mesh/Sections/(Section) Main/`, tag `#ie/sections/main`): a note that is dumped with no destination lands there, and it moves to the section where it belongs. A folder inside `(Section) Main/` is display only. The section **Archive** (`Mesh/Sections/(Section) Archive/`, tag `#ie/sections/archive`) is flat and holds the old archive files of the Flint. No command moves a new file into it. There is no `Mesh/Main/` and no `Mesh/Archive/`: the migration 0.7.0 to 0.8.0 (`flint migrate run`) moves their files into these two sections. The files of Main keep their subfolders; the files of Archive are flat. Load the `ie` shard for the full grammar and tooling.
 
 The Flint CLI installs the `mesh` command, which reads and writes the documents of a mesh. `flint create` makes each new Flint a mesh root (`mesh.json` and `mesh.toml`). The **Mesh shard** (`mesh`), a core shard, tells an agent which `mesh` command to use for each job and how to use it safely. Run `flint shard start mesh` before you use the `mesh` command.
 
@@ -209,8 +214,9 @@ What it does:
 
 ```bash
 flint helper delete "<name>"              # Hard delete + frontmatter sweep
-flint helper delete "<name>" --archive    # Soft delete: move to Mesh/Archive/ instead of removing
 ```
+
+To keep an artifact that is done, do not delete it and do not move it: set its status (for example `archived`).
 
 Rules:
 - Looks up by Mesh title (Mesh names are globally unique).
@@ -237,7 +243,7 @@ See [[dev-knw-f-cli]] for the full CLI reference. Most commonly used:
 flint helper artifact create <Type> --title "<Title>"   # Reserve the next number and write the artifact file
 flint helper type newnumber <Type>    # Read the next number (a preview: it reserves nothing)
 flint helper rename "<old>" "<new>"   # Rename a Mesh artifact + rewrite every [[Old]] wikilink under Mesh/
-flint helper delete "<name>"          # Delete artifact + strip every frontmatter wikilink to it (use --archive to soft-delete)
+flint helper delete "<name>"          # Delete artifact + strip every frontmatter wikilink to it
 
 # This machine and new Flints
 flint setup                           # Set up this machine in seven steps: identity, Git author, tools, agent default, Computer Flint, Guide, open and onboarding
@@ -258,6 +264,15 @@ flint shard start-dev <ref>           # Dynamic manifest of the source (both mod
 flint shard ready '<artifact>'        # The workflows of the installed shards that can take the artifact, with each verdict
 flint resolve <spec>                  # Where a package is: this Flint, this machine, or the shard registry
 
+# References and workspace repos
+flint references [--json]             # Each reference with its path (or "not fulfilled"), then each workspace repo with its folder
+flint references add <name> <path> [--note "<text>"]   # Declare a reference in flint.toml and write its path for this machine
+flint references fulfill <name> <path>   # Write the path of a declared reference on this machine
+flint references remove <name>        # Remove the declaration and the path (deletes no file)
+flint workspace add <name> <url>      # Record Workspace/Repos/<name>/ when it exists, else clone it there
+flint workspace list                  # The workspace repos of this Flint
+flint workspace remove <name>         # Remove a workspace repo from flint.toml; the folder stays
+
 # Shard lifecycle
 flint shard install                   # Make the lock match the specs of flint.toml (pnpm install)
 flint shard install @org/name[@range][#place]   # Install a package (the shard registry, or a place)
@@ -275,7 +290,7 @@ flint sync                            # Make the files match the lock and the de
 flint git sync                        # Exchange history with origin; the local sync runs before the push
 ```
 
-Three commands, one job each. `flint sync` makes the files of this Flint match its lock and its declarations. `flint shard install` makes the lock match the specs. `flint git sync` exchanges history with origin. `flint sync` never asks the shard registry and never touches the origin of the Flint. Its one network action beside the fetch of missing bytes is a `git fetch` of each workspace repository, which it reports and never pulls. It writes no pin and never moves a shard of the registry or of Git to another version; a build of a source or of a path record takes the version of that source or folder (see [[knw-f-cli]] § Sync).
+Three commands, one job each. `flint sync` makes the files of this Flint match its lock and its declarations. `flint shard install` makes the lock match the specs. `flint git sync` exchanges history with origin. `flint sync` never asks the shard registry and never touches the origin of the Flint. Its network actions beside the fetch of missing bytes are a clone of each missing workspace repo into `Workspace/Repos/<name>/` and a `git fetch` of each workspace repo, which it reports and never pulls. It writes no note into the Mesh. It writes no pin and never moves a shard of the registry or of Git to another version; a build of a source or of a path record takes the version of that source or folder (see [[knw-f-cli]] § Sync).
 
 Authoring commands (create, build, dev, clone, release, fork, rename, id, push, pull, migrate, scripts) are documented by the Knap shard — load `Shards/Knap/init-knap.md` when authoring. Knap also covers the authoring of modules: the module contract, both SDKs, and the workflow `knap_module`.
 

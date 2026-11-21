@@ -1,5 +1,9 @@
 ---
 description: "Flint Init system file structure"
+orb:
+  - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+orbh-fleet:
+  - flint-cleanup-1122
 ---
 
 # Filename: Mesh/(System) Flint Init.md
@@ -41,7 +45,7 @@ tags:
 
 /* If the Flint relates to a codebase, describe the codebase structure here. */
 
-[Description of the codebase structure, key packages, and how they relate. Include a reference to the rf-\* which references the path to repo]
+[Description of the codebase structure, key packages, and how they relate. Give the name of the codebase as `flint references` lists it: a reference (a path on this machine) or a workspace repo (`Workspace/Repos/<name>/`)]
 
 (continue if there are more than 1 repo etc)
 

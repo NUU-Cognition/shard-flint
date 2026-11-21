@@ -32,7 +32,8 @@ Shards/(Dev) Flint/
 - **Choosing shards** — look before you install or create a shard: `flint shard browse` (the registry and the sources of this machine) and `flint shard list`; `flint shard install --core` repairs a missing core shard
 - **Template rules** — How to read and generate from templates (strict protocol)
 - **Agent environment** — Working directory, capabilities, sessions
-- **Workspace structure** — Mesh, Shards, Types, Notes, Archive
+- **Workspace structure** — Mesh, Shards, Types, Notes, Sections (Main and Archive)
+- **References and workspace repos** — `flint references` (a name and a path of this machine) and `flint workspace` (a Git repo in `Workspace/Repos/<name>/`)
 - **Artifact conventions** — Frontmatter, tags, naming, session tracking
 - **Notes** — Base notes, concept notes (`#note/concept`), record notes (`#note/record`)
 - **Navigation** — Search-first, find files by name/tag

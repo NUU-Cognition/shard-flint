@@ -1,5 +1,9 @@
 ---
 description: "Type install convention — source naming, destination naming, subtype handling, shard-context qualifier, folders decoupling"
+orb:
+  - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+orbh-fleet:
+  - flint-cleanup-1122
 ---
 
 # Knowledge: Type Install Convention
@@ -100,12 +104,12 @@ types:
 
 folders:
   - "Mesh/Types/Tasks"    # Creates artifact storage folder
-  - Mesh/Archive/Tasks            # Creates archive folder
 ```
 
 This decoupling means:
 - A shard can declare a type without needing an artifact folder (e.g., a meta-type like `Shard`)
-- A shard can create folders without declaring a type (e.g., shared archive directories)
+- A shard can create folders without declaring a type (e.g., a shared folder of dashboards)
+- No shard declares an archive folder: an artifact that is done keeps its folder and gets a terminal status
 - The relationship between types and folders is explicit rather than magical
 
 ## Type Definition File Structure
@@ -124,7 +128,6 @@ Type definition files are hand-authored markdown documents. They describe the ty
 | Tag | `#<sh>/<type>` |
 | Naming | `(<Type>) NNN Name.md` |
 | Location | `Mesh/Types/<Plural>/` |
-| Archive | `Mesh/Archive/<Plural>/` |
 
 ## Lifecycle
 

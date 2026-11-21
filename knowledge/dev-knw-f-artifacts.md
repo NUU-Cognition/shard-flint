@@ -1,5 +1,9 @@
 ---
 description: "Frontmatter, tags, naming, notes, and session tracking conventions"
+orb:
+  - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+orbh-fleet:
+  - flint-cleanup-1122
 ---
 
 # Knowledge: Artifact Conventions
@@ -139,7 +143,7 @@ Each shard defines its own tag namespace using its shorthand:
 
 ## Notes
 
-Notes are the base unit of free-form content in a Flint — one editable model per file, tagged `#note`. **Note structure and placement are owned by the Invironments shard (`ie`)**, a dependency of Flint: every note carries exactly one `#ie/sections/<name>` tag saying which mesh section it lives in, and a note created with no destination goes to the **New** section (`Mesh/Main/`). Use `flint shard ie note` to create notes and [[tmp-ie-note-v0.1]] for their structure. There are no note subtypes — one flat `#note`, with structure added only when it pays off.
+Notes are the base unit of free-form content in a Flint — one editable model per file, tagged `#note`. **Note structure and placement are owned by the Invironments shard (`ie`)**, a dependency of Flint: every note carries exactly one `#ie/sections/<name>` tag saying which mesh section it lives in, and a note created with no destination goes to the **Main** section (`Mesh/Sections/(Section) Main/`, tag `#ie/sections/main`; a folder inside it is display only). Use `flint shard ie note` to create notes and [[tmp-ie-note-v0.1]] for their structure. There are no note subtypes — one flat `#note`, with structure added only when it pays off.
 
 ## Status Management
 
@@ -275,10 +279,6 @@ artifacts-created:
 
 ## Archiving
 
-When artifacts reach terminal states, they typically move to `Mesh/Archive/`:
+An artifact that reaches a terminal state stays in its folder. Its status says that it is done (for example `done` or `archived`). No skill and no command moves it to an archive folder, and `flint helper delete` has no `--archive`.
 
-- `Mesh/Archive/Tasks/` — Completed tasks
-- `Mesh/Archive/Plans/` — Spent plans
-- etc.
-
-The archive mirrors the Types structure. The artifact's status is updated before moving.
+The section `Archive` (`Mesh/Sections/(Section) Archive/`, tag `#ie/sections/archive`) is flat. It holds the old files of `Mesh/Archive/`, which the migration 0.7.0 to 0.8.0 moved there. Do not move a new file into it. There is no `Mesh/Archive/`.
