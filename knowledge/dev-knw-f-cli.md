@@ -21,6 +21,7 @@ orbh-sessions:
 orb:
   - "@v1/nuucognition/session/342542ae-e47b-4383-9837-13aaabc74c64#flint/nuu-orbh"
   - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+  - "@v1/nuucognition/session/b86e299c-e11f-481d-843e-6d75072f053b#flint/nuu-flint"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -571,10 +572,10 @@ main = {}
 ```
 
 ```bash
-flint references [--json] [--wide]                     # Each reference with its path or "not fulfilled", then each workspace repo with its folder
-flint references add <name> <path> [--note "<text>"]   # Declare the name in flint.toml and write the path of this machine
-flint references fulfill <name> <path>                 # Write the path of a declared name on this machine
-flint references remove <name>                         # Remove the declaration and the path; delete no file and no folder
+flint references [--json] [--wide]                              # Each reference with its path or "not fulfilled", then each workspace repo with its folder
+flint references add <name> <path> [--note "<text>"] [--json]   # Declare the name in flint.toml and write the path of this machine
+flint references fulfill <name> <path> [--json]                 # Write the path of a declared name on this machine
+flint references remove <name> [--json]                         # Remove the declaration and the path; delete no file and no folder
 ```
 
 - `add` refuses a name that a reference or a workspace repo has (the compare ignores case). It refuses a path that does not exist.
@@ -597,6 +598,7 @@ flint references remove <name>                         # Remove the declaration 
 }
 ```
 
+- `add`, `fulfill`, and `remove` with `--json`: a success prints one JSON document, the envelope of the CLI with the kind of the command (`references-add`, `references-fulfill`, `references-remove`) and `reference`, the entry that changed: `{ "name": "flint", "note": "The Flint monorepo", "path": "/abs/Repos/flint" }`. The note and the path can be `null`. `remove` gives the entry as it was before the remove. A refusal prints the refusal envelope (`ok` false, `code`, `reason`, `next`).
 - **A codebase in frontmatter.** A field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`), not a link. To get its path, read `flint references --json`: the path of a fulfilled reference whose path exists, else the folder of a workspace repo that exists. Code in the monorepo calls `resolveCodebasePath(flintPath, name)` of `@nuucognition/flint`.
 - **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with `flint migrate run` (in `warnings` of `--json`). A `.flint/references.json` that is not version 3 gives no paths and one warning too. The names `codebases` and `flints` are reserved: a reference cannot have them. Only the migration 0.7.0 to 0.8.0 changes the old format, the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
 
