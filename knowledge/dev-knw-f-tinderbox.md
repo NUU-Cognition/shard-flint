@@ -160,7 +160,7 @@ A **repo** is a codebase that is not a Flint and that the box shares with its me
 - Only `repo remove` removes a path: the path of that name in each member, only when that path is the folder of the repo in the box. A path to another folder is the choice of a person, and it stays. The declaration of the member stays, so the member shows the name as "not fulfilled".
 - `remove` of a member and `dissolve` change no reference of a member. The paths that the box wrote stay: they point at `Repos/` of the box folder, which stays.
 - There is no command that renames a repo. When a person changes the name of a repo in `tinderbox.toml`, the old path stays in each member, and the next sync writes the path for the new name.
-- The connections are removed (NUU Flint Task 1362). The box wires no Flint reference between its members. `flint tinderbox connection` (alias `connections`) is hidden from the help and refuses with the code `command-removed` and the next command `flint references add <name> <path>`. To give a member the path of another member, run `flint references add <name> <path>` in that member.
+- The connections are removed (NUU Flint Task 1362). The box wires no Flint reference between its members. `flint tinderbox connection` (alias `connections`) is hidden from the help and refuses with the code `command-removed` and the next command `flint references add --help`. To give a member the path of another member, run `flint references add <name> <path>` in that member.
 
 ## Local sync
 
