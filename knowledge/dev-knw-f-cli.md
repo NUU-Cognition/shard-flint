@@ -22,6 +22,7 @@ orb:
   - "@v1/nuucognition/session/342542ae-e47b-4383-9837-13aaabc74c64#flint/nuu-orbh"
   - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
   - "@v1/nuucognition/session/b86e299c-e11f-481d-843e-6d75072f053b#flint/nuu-flint"
+  - "@v1/nuucognition/session/4db340d2-6b37-4e68-b91c-e38fb1179d9f#flint/nuu-flint"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -559,13 +560,21 @@ Three files at the Flint root hold the env values of the Flint:
 
 ## References
 
-A **reference** is a name for a thing on this machine: a codebase, a folder, or another Flint. The name is in `[references]` of `flint.toml`, with an optional note. The path is in `.flint/references.json`, for this machine only: Git ignores the file. A reference has no URL and no type. On another machine, the name comes with Git, and the reference is "not fulfilled" until a person or an agent writes its path.
+A **reference** is a name for a thing on this machine: a codebase, a folder, or another Flint. The name is an item of the list `paths` in `[references]` of `flint.toml`, with an optional note. The path is in `.flint/references.json`, for this machine only: Git ignores the file. A reference has no URL and no type. On another machine, the name comes with Git, and the reference is "not fulfilled" until a person or an agent writes its path.
 
 ```toml
 [references]
-flint = { note = "The Flint monorepo" }   # the note is optional
-main = {}
+paths = [
+  { name = "flint", note = "The Flint monorepo" },
+  { name = "main" },
+]
 ```
+
+- `[references]` has one key: `paths`. Its value is a list of inline tables, one item on each line, as in `[workspace] repositories`. Each item has `name` (a string) and an optional `note` (a string). An item has no URL, no type, and no path: the path of each name is in `.flint/references.json` of this machine.
+- `add` puts a new item at the end of the list. The file keeps the order of its items. `flint references` and `--json` give the references in name order. When the last reference goes, the key `paths` goes, and the section `[references]` goes when it has no other key.
+- A name is unique across the references and the workspace repos (the compare ignores case). A name cannot be empty, cannot start or end with a space, and cannot be a property name of the code (`__proto__`, `constructor`, and the others), because `.flint/references.json` is a map by name. `codebases` and `flints` are valid names.
+- A hand edit that is not valid gives a warning (in `warnings` of `--json`), and Flint reads the other items. Flint skips an item that is not a table, that has no string `name`, or that has an empty name: one warning for each item, with its position (the first item is item 1). When two items have the same name, Flint keeps the first item and gives one warning with the name. When `paths` is not a list, Flint reads no references and gives one warning. Flint ignores a field of an item that is not `name` or `note`, and a write keeps it.
+- A key of `[references]` that is not `paths` is not a reference. Flint gives one warning that names the key and shows the list form `paths = [ { name = "<name>" } ]`. A write keeps the key.
 
 ```json
 { "version": 3, "paths": { "flint": "/abs/path/to/Repos/flint" } }
@@ -600,7 +609,7 @@ flint references remove <name> [--json]                         # Remove the dec
 
 - `add`, `fulfill`, and `remove` with `--json`: a success prints one JSON document, the envelope of the CLI with the kind of the command (`references-add`, `references-fulfill`, `references-remove`) and `reference`, the entry that changed: `{ "name": "flint", "note": "The Flint monorepo", "path": "/abs/Repos/flint" }`. The note and the path can be `null`. `remove` gives the entry as it was before the remove. A refusal prints the refusal envelope (`ok` false, `code`, `reason`, `next`).
 - **A codebase in frontmatter.** A field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`), not a link. To get its path, read `flint references --json`: the path of a fulfilled reference whose path exists, else the folder of a workspace repo that exists. Code in the monorepo calls `resolveCodebasePath(flintPath, name)` of `@nuucognition/flint`.
-- **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with `flint migrate run` (in `warnings` of `--json`). A `.flint/references.json` that is not version 3 gives no paths and one warning too. The names `codebases` and `flints` are reserved: a reference cannot have them. Only the migration 0.7.0 to 0.8.0 changes the old format, the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
+- **The old format.** `[references] codebases = [...]` and `flints = [...]` (arrays) give no references and one warning with `flint migrate run` (in `warnings` of `--json`). A `.flint/references.json` that is not version 3 gives no paths and one warning too. A write of `flint references` refuses to write over the old lists. Only the migration 0.7.0 to 0.8.0 changes the old format (each item of the old lists becomes one item of `paths`, with the same name and the same note), the old paths of `.flint/references.json`, and the old links `[[rf-cb-…]]` and `[[rf-fl-…]]` in `git-repos` and `codebase`.
 
 ## Workspace
 
@@ -629,7 +638,7 @@ A Tinderbox (the box) holds many Flints as one unit. Each Flint of the box is a 
 
 `tinderbox.toml` is the intent of the box: the name, the members, and the repos. `tinderbox.json` is the record of the box: its id, its type, its version, its org, and its members with their ids. `.tinderbox/` holds the facts of this machine: the local version, the last sync, the Git journal, the lock, and the backups. No fact lives in two files.
 
-`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member and a missing owned repo, finds each reference member in the roster, registers the members, writes the paths of the repos into the references of the members, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box fulfills references and declares none: for each name that a member declares in `[references]` and that is the name of a repo of the box, it writes the path of the repo into `.flint/references.json` of the member, when the folder exists. It writes nothing into `flint.toml` of a member. The connections (`[connections]`, `flint tinderbox connection`), the key `exposed-to` of a repo (`repo add --exposed-to` refuses), and `tinderbox.json#wired` are removed: the box wires no Flint reference between its members. `flint tinderbox connection` (alias `connections`) refuses with the code `command-removed` and the next command `flint references add --help`. `remove` and `dissolve` change no reference of a member.
+`flint tinderbox sync` is the local sync of the box. It makes the box match its intent on this machine. It clones a missing owned member and a missing owned repo, finds each reference member in the roster, registers the members, writes the paths of the repos into the references of the members, and records the box. The clone is the one fetch: bytes that the intent names and that are absent, the same exception that `flint sync` has. Then it runs the local `flint sync` in each selected member. It never asks the registry, never moves a lock, and never touches the origin of a member. `--dry-run` shows the plan and writes nothing. The box fulfills references and declares none: for each name that a member declares in the list `paths` of `[references]` and that is the name of a repo of the box, it writes the path of the repo into `.flint/references.json` of the member, when the folder exists. It writes nothing into `flint.toml` of a member. The connections (`[connections]`, `flint tinderbox connection`), the key `exposed-to` of a repo (`repo add --exposed-to` refuses), and `tinderbox.json#wired` are removed: the box wires no Flint reference between its members. `flint tinderbox connection` (alias `connections`) refuses with the code `command-removed` and the next command `flint references add --help`. `remove` and `dissolve` change no reference of a member.
 
 `flint tinderbox git sync` is the transport of the box. It exchanges the history of the box repo and of each member with origin, with the local sync in the middle. The order is the order of `flint git sync`: checkpoint, fetch, integrate, local sync, checkpoint, push. `--no-sync` is transport only. The Git journal and the lock of a run live in `.tinderbox/`. A reference member is `skipped (reference)`: its own Flint moves its history.
 

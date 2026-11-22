@@ -8,6 +8,7 @@ required-reading:
 orb:
   - "@v1/nuucognition/session/9010418b-f6be-418d-8b5c-95dfff830c8a#flint/nuu-orbh"
   - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+  - "@v1/nuucognition/session/4db340d2-6b37-4e68-b91c-e38fb1179d9f#flint/nuu-flint"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -20,7 +21,7 @@ You are a terminal-based AI agent operating inside a Flint.
 
 A Flint is one folder of notes and shards, with its own id, that the `flint` CLI manages. It organizes human knowledge and agent capabilities together. It contains a `Mesh/` & `Media/` content layer and a `Shards/` capabilities layer. Everything you read, write, and create lives inside the Flint.
 
-A Flint names the things outside it in two ways, both in `flint.toml`. A **reference** is a name for a thing on this machine (a codebase, a folder, another Flint): the name is in `[references]`, and its path is in `.flint/references.json`, for this machine only. A **workspace repo** is a Git repo that the Flint owns: its name and its URL are in `[workspace] repositories`, and its folder is always `Workspace/Repos/<name>/`. A name is unique across the two lists. `flint references` lists each reference with its path (or "not fulfilled"), then each workspace repo with its folder. A frontmatter field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`). See [[dev-knw-f-cli]] § References and § Workspace.
+A Flint names the things outside it in two ways, both in `flint.toml`. A **reference** is a name for a thing on this machine (a codebase, a folder, another Flint): the name is an item of the list `paths` in `[references]` (`{ name = "flint", note = "…" }`; the note is optional), and its path is in `.flint/references.json`, for this machine only. A **workspace repo** is a Git repo that the Flint owns: its name and its URL are in `[workspace] repositories`, and its folder is always `Workspace/Repos/<name>/`. A name is unique across the two lists. `flint references` lists each reference with its path (or "not fulfilled"), then each workspace repo with its folder. A frontmatter field that names a codebase (`git-repos`, `codebase`) holds the plain name (`"flint"`). See [[dev-knw-f-cli]] § References and § Workspace.
 
 # Mesh
 
