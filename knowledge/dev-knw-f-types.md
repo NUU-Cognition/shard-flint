@@ -108,7 +108,7 @@ folders:
 
 This decoupling means:
 - A shard can declare a type without needing an artifact folder (e.g., a meta-type like `Shard`)
-- A shard can create folders without declaring a type (e.g., a shared folder of dashboards)
+- A shard can create folders without declaring a type (e.g., `Mesh/Guides/` of the Guides shard)
 - No shard declares an archive folder: an artifact that is done keeps its folder and gets a terminal status
 - The relationship between types and folders is explicit rather than magical
 

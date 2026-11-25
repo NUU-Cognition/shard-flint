@@ -65,11 +65,11 @@ Notes are the base unit of free-form content. Their title should be descriptive 
 ### Dashboards and System Files
 
 ```
-(Dashboard) Backlog.md              # DataviewJS live view
+(Dashboard) Open Work.md            # DataviewJS live view that a person makes
 (System) Flint Init.md              # System-managed file
 ```
 
-These use the `(Type)` pattern but without numbers.
+These use the `(Type)` pattern but without numbers. No shard installs a dashboard (NUU Flint Task 1375): a dashboard is a note of a person.
 
 ## Frontmatter Schema
 

@@ -25,7 +25,7 @@ A Flint names the things outside it in two ways, both in `flint.toml`. A **refer
 
 # Mesh
 
-The Mesh is a data structure which is a list of markdown files that reference each other and media. It is the content layer of a Flint — everything under `Mesh/` and `Media/`. It holds typed artifacts (`(Task)`, `(Plan)`, `(Notepad)`, etc.), notes, dashboards, and system files. `Mesh/Types/` organizes artifacts by type into subfolders. `Mesh/Notes/` holds free-form notes. An artifact that is done stays in its folder: its status says that it is done (for example `archived`). No command moves it. Dashboards (`(Dashboard) *.md`) are live DataviewJS views that aggregate artifacts. `Media/` holds non-markdown files (images, PDFs, etc.). All the content of the Flint goes into the Mesh — never write outside of it.
+The Mesh is a data structure which is a list of markdown files that reference each other and media. It is the content layer of a Flint — everything under `Mesh/` and `Media/`. It holds typed artifacts (`(Task)`, `(Plan)`, `(Notepad)`, etc.), notes, dashboards, and system files. `Mesh/Types/` organizes artifacts by type into subfolders. `Mesh/Notes/` holds free-form notes. An artifact that is done stays in its folder: its status says that it is done (for example `archived`). No command moves it. A dashboard (`(Dashboard) *.md`) is a live DataviewJS view that a person makes. No shard installs a dashboard (NUU Flint Task 1375). `Media/` holds non-markdown files (images, PDFs, etc.). All the content of the Flint goes into the Mesh — never write outside of it.
 
 The Mesh is **flat except for section folders**: a document is in zero or one section, and the folder of a sectioned document has meaning — it lives in the folder `(Section) <Name>/` of its section; every other folder is display only. Structure lives in frontmatter tags. The structure layer comes from the **Invironments shard** (`ie`), a dependency of Flint: `#ie/sections/<key>` says which section a node is in (zero or one), `#ie/groups/<key>` says what collections it's part of, and a bare `#ie` marks a `(Section)` header. The Flint shard owns the conventions built on it: `Mesh/Sections/` holds the section folders at any depth (a section folder is never inside another one), and `Mesh/Groups/` holds group definitions. The one staging section is **Main** (`Mesh/Sections/(Section) Main/`, tag `#ie/sections/main`): a note that is dumped with no destination lands there, and it moves to the section where it belongs. A folder inside `(Section) Main/` is display only. The section **Archive** (`Mesh/Sections/(Section) Archive/`, tag `#ie/sections/archive`) is flat and holds the old archive files of the Flint. No command moves a new file into it. There is no `Mesh/Main/` and no `Mesh/Archive/`: the migration 0.7.0 to 0.8.0 (`flint migrate run`) moves their files into these two sections. The files of Main keep their subfolders; the files of Archive are flat. Load the `ie` shard for the full grammar and tooling.
 
@@ -98,7 +98,7 @@ The Flint keeps the shard state in three places: `flint.toml` holds the intent (
 | `knw-[sh]-[name].md` | Knowledge — deep reference material |
 | `ast-[sh]-[name].[ext]` | Asset — non-markdown files |
 | `mig-[sh]-<from>-to-<to>.md` | Migration — upgrade script when the version of the shard bumps |
-| `inst-[sh]-[name].md` | Install payload (under `install/`) — dashboards, system files, folder anchors; `dest` field in `shard.yaml` carries the literal target filename |
+| `inst-[sh]-[name].md` | Install payload (under `install/`) — system files, folder anchors (never a dashboard); `dest` field in `shard.yaml` carries the literal target filename |
 | `otmp-[sh]-[name].md` | Note template (under `install/`) — a Templater template for the Obsidian template picker. It installs into `Shards/(Shards) Obsidian Templates/` with `force` semantics, byte for byte: no `#readonly`, no install-time placeholders. Use Templater syntax: `<% crypto.randomUUID() %>`, `<% tp.date.now("YYYY-MM-DD") %>` |
 | `type-[sh]-[type].md` | Type definition (under `install/`) — driven by `types:` field, installs to `Mesh/Metadata/Types/` |
 | `scripts/<name>.js` | Script — Node.js command, invoked via `flint shard <sh> <name>` |
@@ -125,7 +125,7 @@ Each shard has a `shard.yaml` at its root declaring identity, dependencies, and 
 - `setup:` — `full | flint | local` when the shard needs one-time setup
 - `types:` — artifact types the shard manages (installs `(Type) ...` files to `Mesh/Metadata/Types/`)
 - `folders:` — artifact storage folders to create under `Mesh/`
-- `install:` — files copied verbatim from `install/` into the Flint (dashboards, system files, note templates)
+- `install:` — files copied verbatim from `install/` into the Flint (system files and note templates; never a dashboard)
 
 Read `shard.yaml` when you need to understand what a shard installs or depends on.
 
