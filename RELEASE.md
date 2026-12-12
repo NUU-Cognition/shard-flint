@@ -13,6 +13,7 @@ Two small models in place of five features (NUU Flint Task 1362). Requires a Fli
 - Removed from the text: `flint reference`, `flint fulfill`, `flint source`, `flint worktree`, `flint workspace create|clone|register|update`, `flint helper delete --archive`, `Sources/`, and the Metadata notes `Mesh/Metadata/Sources`, `Related`, `References`, and `Constitutive`.
 - `knw-f-cli` § Shard Install / Update and `knw-f-types`: an install of a new version deletes each payload that the new version drops and that has no change. A changed payload stays, and the lock record stops listing it (NUU Flint Task 1371).
 - No shard installs a dashboard (NUU Flint Task 1375). `init-f` § Mesh says that a dashboard is a note that a person makes. The `inst-` row of the file types and the field `install:` name no dashboard. `knw-f-artifacts` and `knw-f-types` give examples with no shard dashboard.
+- Progressive elaboration and initial context reduction (NUU Orbh Task 831 / `jn7a4mwa`). `init-f` is a rich map-first init (16.8 KB) with `knowledge/knw-f-models.md` as its sole `required-reading` file. `knw-f-cli`, `knw-f-invocations`, and `knw-f-tinderbox` are split into topic maps plus 16 focused leaves (all under 200 lines) while keeping every rule intact. `flint shard start <ref> --brief` is documented, retired Strike references are removed, and the manifest description is concise for the shard index.
 
 ## Release 0.5.5
 
