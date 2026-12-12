@@ -19,8 +19,15 @@ Shards/(Dev) Flint/
   knowledge/
     knw-f-templates.md          # Template syntax reference
     knw-f-artifacts.md          # Artifact conventions reference
-    knw-f-cli.md                # CLI commands reference
-    knw-f-invocations.md        # Shard invocations: steps, outputs, the stack, the next hints, the refusals
+    knw-f-models.md             # Models of the Flint (the one required reading)
+    knw-f-types.md              # Artifact types
+    knw-f-migrations.md         # Migrations of the Flint
+    knw-f-cli.md                # CLI map: intent, first command, leaf
+    knw-f-cli_*.md              # CLI leaves: helpers, setup, shards, sync, modules, references, tinderbox, obsidian, inbox
+    knw-f-invocations.md        # Shard invocations: safe-start map
+    knw-f-invocations_*.md      # Invocation leaves: readiness, steps, continuation, recovery
+    knw-f-tinderbox.md          # Tinderbox map
+    knw-f-tinderbox_*.md        # Tinderbox leaves: sync, repos, transport
   install/
     inst-f-flint_init.md        # Default Flint Init for a new Flint (installs as Mesh/(System) Flint Init.md)
     otmp-f-default.md           # Note template (Templater): bare note (UUID only)

@@ -6,7 +6,7 @@ source:
 version: "0.6.0"
 name: Flint
 shorthand: f
-description: "Load at the start of each session: the rules of the Flint, shards, templates, the Mesh, and the flint CLI."
+description: "Load at the start of each session: the rules of the Flint, its shards, templates, Mesh, and flint CLI."
 
 dependencies:
   "@nuucognition/invironments": "^0"

@@ -2,6 +2,7 @@
 description: "Type install convention — source naming, destination naming, subtype handling, shard-context qualifier, folders decoupling"
 orb:
   - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -164,4 +165,4 @@ The manifest parser normalizes this to the string format automatically. The `sou
 - **Rename:** `flint shard rename <alias> --name` (and the `moved` heal in a consumer Flint: `flint sync` for a rename that the source, the place, or the build shows, `flint shard install` for a rename that the registry reports) moves the type file to the new qualifier. The file keeps its `id`, and the `[[wikilinks]]` to it follow. See [[(Spec) Flint Shards . Rename]].
 - **Reference:** A shard bound with `use = "reference"` (no build here) still installs its type files into the Mesh.
 - **Uninstall:** When a shard is removed, its unchanged type definition files are deleted. A changed file stays.
-- **A new version that drops a type:** When an install writes a new version that no longer declares a type, an unchanged type file is deleted with no question, and it leaves the lock record. A changed type file stays, and the lock record no longer lists it, so a later uninstall keeps it too (Task 1371). See [[knw-f-cli]] § Shard Install / Update.
+- **A new version that drops a type:** When an install writes a new version that no longer declares a type, an unchanged type file is deleted with no question, and it leaves the lock record. A changed type file stays, and the lock record no longer lists it, so a later uninstall keeps it too (Task 1371). See [[dev-knw-f-cli_shards]] § Shard Install / Update.

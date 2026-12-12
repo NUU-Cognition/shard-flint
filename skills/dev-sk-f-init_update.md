@@ -1,5 +1,7 @@
 ---
 description: "Update Flint Init from current session changes"
+orb:
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 ---
 
 > [!important] THIS FILE IS AN INSTRUCTION. WHEN REFERENCED IT IS MEANT TO BE TAKEN AS AN ACTION.
@@ -24,7 +26,7 @@ Update `Mesh/(System) Flint Init.md` to reflect changes made during the current 
    - Navigation references may need additions
    - Mandates may have been added, deactivated, or changed — update the `### Mandates` table to list only active mandates with their one-line condition summary
 3. Update only the sections that need changes — don't rewrite the entire file
-4. Preserve the document's structure and follow [[dev-tmp-f-flint_init]]
+4. Preserve the document's structure and follow [[dev-tmp-f-flint_init-v0.1]]
 
 # Output
 

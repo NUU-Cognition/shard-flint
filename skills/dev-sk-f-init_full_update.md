@@ -2,6 +2,7 @@
 description: "Research entire Flint and rewrite Init from scratch"
 orb:
   - "@v1/nuucognition/session/f0af5aeb-4ff5-4424-aefb-a4176b6b5a3b#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -39,7 +40,7 @@ Perform a comprehensive research pass across the entire Flint and rewrite `Mesh/
    - References with paths
    - Development commands
 
-3. **Rewrite the Init.** Generate a complete new `Mesh/(System) Flint Init.md` following [[dev-tmp-f-flint_init]]. Replace the existing file entirely.
+3. **Rewrite the Init.** Generate a complete new `Mesh/(System) Flint Init.md` following [[dev-tmp-f-flint_init-v0.1]]. Replace the existing file entirely.
 
 # Output
 
